@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FrostyPOS Menu</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 2rem;
+    }
+    .card {
+      width: 150px;
+      background: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .card img {
+      width: 100%;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    #clear-order-float {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #f44336;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 18px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+      z-index: 9999;
+      transition: background 0.3s;
+    }
+    #clear-order-float:hover { background: #d32f2f; }
+
+    /* Modals */
+    .modal, .clear-modal, .success-modal {
+      display: none;
+      position: fixed;
+      z-index: 10000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content, .clear-modal-content, .success-modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      max-width: 300px;
+      width: 90%;
+    }
+    .modal-actions {
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-around;
+    }
+    .btn-danger {
+      background: #f44336;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-cancel {
+      background: #ccc;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-danger:hover { background: #d32f2f; }
+    .btn-cancel:hover { background: #aaa; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo"><img src="frosty.jpg" alt="Frosty Logo"></div>
+    <button class="nav-btn active">Menu</button>
+    <button class="nav-btn" onclick="location.href='sales.html'">Sales</button>
+    <button class="nav-btn" onclick="location.href='addproduct.html'">Add Product</button>
+    <button class="nav-btn logout" onclick="logout()">Logout</button>
+  </aside>
+
+  <!-- Main Content -->
+  <main id="menuMain">
+    <!-- Categories will be dynamically loaded here -->
+  </main>
+
+  <!-- Floating Clear Button -->
+  <button id="clear-order-float">🗑 Clear Order</button>
+
+  <!-- Product Modal -->
+  <div class="modal" id="productModal">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <img id="modalImg" src="" alt="">
+      <h2 id="modalName"></h2>
+      <p id="modalPrice"></p>
+      <div class="size-options" id="sizeOptions"></div>
+      <div class="qty-controls">
+        <button id="minusQty">–</button>
+        <span id="modalQty">1</span>
+        <button id="plusQty">+</button>
+      </div>
+      <div class="modal-actions">
+        <button id="addOrder">Add to Order</button>
+        <button id="goCheckout">Proceed to Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear Order Modal -->
+  <div id="clearOrderModal" class="clear-modal">
+    <div class="clear-modal-content">
+      <p>Are you sure you want to clear all orders?</p>
+      <div class="modal-actions">
+        <button id="confirmClear" class="btn-danger">Yes, Clear</button>
+        <button id="cancelClear" class="btn-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="success-modal">
+    <div class="success-modal-content">
+      <p id="successMessage">Item added successfully!</p>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="menu.js"></script>
+  <script>
+    // Logout
+    function logout() {
+      localStorage.removeItem("loggedInUser");
+      sessionStorage.clear();
+      window.location.href = "index.html";
+    }
+
+    // Success modal helper
+    function showSuccess(msg) {
+      const modal = document.getElementById("successModal");
+      const message = document.getElementById("successMessage");
+      message.textContent = msg;
+      modal.style.display = "flex";
+      setTimeout(() => { modal.style.display = "none"; }, 1500);
+    }
+
+    // Clear Order functionality
+    const clearOrderModal = document.getElementById("clearOrderModal");
+    const clearOrderFloatBtn = document.getElementById("clear-order-float");
+    const confirmClearBtn = document.getElementById("confirmClear");
+    const cancelClearBtn = document.getElementById("cancelClear");
+
+    clearOrderFloatBtn.onclick = () => {
+      clearOrderModal.style.display = "flex";
+    };
+
+    cancelClearBtn.onclick = () => {
+      clearOrderModal.style.display = "none";
+    };
+
+    confirmClearBtn.onclick = () => {
+      localStorage.removeItem('frostyOrder');
+      clearOrderModal.style.display = "none";
+      showSuccess("🗑 Order cleared!");
+    };
+
+    window.onclick = (e) => {
+      if (e.target === clearOrderModal) {
+        clearOrderModal.style.display = "none";
+      }
+    };
+
+    // Load menu when page opens
+    document.addEventListener("DOMContentLoaded", renderProducts);
+  </script>
+</body>
+</html>
